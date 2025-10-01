@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Certificate Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin: 20px; }
+    .form-container { margin-bottom: 30px; }
+    input { padding: 8px; margin: 5px; width: 250px; }
+    button { padding: 10px 20px; margin-top: 10px; }
+
+    /* Certificate style */
+    #certificate {
+      width: 800px;
+      height: 600px;
+      border: 10px solid #2c3e50;
+      margin: 20px auto;
+      padding: 30px;
+      text-align: center;
+      display: none; /* hidden by default */
+      position: relative;
+    }
+    #certificate h1 { font-size: 36px; margin-bottom: 20px; }
+    #certificate h2 { font-size: 28px; margin: 10px 0; }
+    #certificate p { font-size: 18px; }
+    .date { margin-top: 40px; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Certificate Form</h2>
+    <input type="text" id="name" placeholder="Enter your name" required><br>
+    <input type="text" id="course" placeholder="Enter course name" required><br>
+    <input type="date" id="date" required><br>
+    <button onclick="generateCertificate()">Generate</button>
+    <button onclick="downloadCertificate()">Download</button>
+  </div>
+
+  <!-- Certificate Template -->
+  <div id="certificate">
+    <h1>Certificate of Completion</h1>
+    <p>This certifies that</p>
+    <h2 id="cert-name"></h2>
+    <p>has successfully completed the course</p>
+    <h2 id="cert-course"></h2>
+    <p class="date">Date: <span id="cert-date"></span></p>
+  </div>
+
+  <!-- jsPDF + html2canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    function generateCertificate() {
+      const name = document.getElementById("name").value;
+      const course = document.getElementById("course").value;
+      const date = document.getElementById("date").value;
+
+      if (!name || !course || !date) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      document.getElementById("cert-name").textContent = name;
+      document.getElementById("cert-course").textContent = course;
+      document.getElementById("cert-date").textContent = date;
+
+      document.getElementById("certificate").style.display = "block";
+    }
+
+    async function downloadCertificate() {
+      const cert = document.getElementById("certificate");
+      if (cert.style.display === "none") {
+        alert("Please generate the certificate first!");
+        return;
+      }
+
+      // convert to canvas
+      const canvas = await html2canvas(cert);
+      const imgData = canvas.toDataURL("image/png");
+
+      // PDF banayenge
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("l", "pt", [cert.offsetWidth, cert.offsetHeight]);
+      pdf.addImage(imgData, "PNG", 0, 0, cert.offsetWidth, cert.offsetHeight);
+      pdf.save("certificate.pdf");
+    }
+  </script>
+</body>
+</html>
